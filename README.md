@@ -39,13 +39,27 @@
 
 ```bash
 cargo run --release          # 直接运行
-scripts/bundle.sh            # 生成 dist/FLaunchOS.app（通用二进制，ad-hoc 签名）
+scripts/bundle.sh            # 生成 dist/ 下三个包（x86_64 / arm64 / 通用）
 cargo test                   # 纯逻辑单元测试
 ```
 
 需要 Xcode Command Line Tools 与 Rust 稳定版。把 `dist/FLaunchOS.app` 拖进“应用程序”，
 然后在设置里打开“开机自动启动”（通过 `SMAppService` 注册）与“固定到程序坞”（直接读写 Dock 的 `persistent-apps`），
 两者只有打包后的 .app 才能使用，`cargo run` 时对应开关会置灰。应用图标取自 `src/ui/icon/logo.png`，打包时自动生成 `.icns`。
+
+## 发布 Release
+
+推一个 `v*` 标签，GitHub Actions（`.github/workflows/release.yml`）会自动在 macOS runner 上执行 `scripts/bundle.sh`，
+分别打包 **Intel（x86_64）** 与 **Apple Silicon（arm64）** 两个独立版本，压缩后作为 Release 附件发布
+（`FLaunchOS-vX.Y.Z-intel-macos.zip`、`FLaunchOS-vX.Y.Z-apple-silicon-macos.zip`，解压即得对应 `.app`），
+并自动生成 release notes：
+
+```bash
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+目前是 ad-hoc 签名（仅本机即开即用）；用户下载后首次打开可能要先在“隐私与安全性”里放行，正式分发再换 Developer ID 签名与公证。
 
 ## 卸载规则
 

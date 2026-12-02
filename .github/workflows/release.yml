@@ -1,0 +1,41 @@
+# 打 tag 即自动打包发布：生成通用二进制 .app 并作为 release 附件上传。
+#
+# 用法：git tag v0.2.0 && git push origin v0.2.0
+# 产物：FLaunchOS-v0.2.0-macos.zip（解压即得 FLaunchOS.app）
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Rust 与双架构目标
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+
+      - name: 打包 App（通用二进制 + 图标）
+        run: scripts/bundle.sh
+
+      - name: 压缩成 release 附件（Intel / Apple Silicon 分开打包）
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent dist/FLaunchOS-intel.app "FLaunchOS-${GITHUB_REF_NAME}-intel-macos.zip"
+          ditto -c -k --sequesterRsrc --keepParent dist/FLaunchOS-apple-silicon.app "FLaunchOS-${GITHUB_REF_NAME}-apple-silicon-macos.zip"
+          ls -lh FLaunchOS-*-macos.zip
+
+      - name: 发布 Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            FLaunchOS-*-intel-macos.zip
+            FLaunchOS-*-apple-silicon-macos.zip
+          generate_release_notes: true
