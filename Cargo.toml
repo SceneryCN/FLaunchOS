@@ -1,0 +1,27 @@
+[package]
+name = "flaunchos"
+version = "0.1.0"
+edition = "2024"
+description = "An open-source Launchpad replacement for macOS, written in Rust with Liquid Glass styling."
+license = "MIT"
+
+[dependencies]
+block2 = "0.6.2"
+dirs = "7.0.0"
+objc2 = "0.6.5"
+objc2-app-kit = "0.3.2"
+objc2-core-foundation = "0.3.2"
+objc2-core-graphics = "0.3.2"
+objc2-foundation = "0.3.2"
+objc2-quartz-core = "0.3.2"
+objc2-service-management = "0.3.2"
+plist = "1.10.5"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "abort"
